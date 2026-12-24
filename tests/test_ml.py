@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from app.ml.schemas import EXAMPLE, ForecastInput
 from app.ml.service import MODEL_PATH, Predictor, build_features
 from app.ml.train import prepare
-
+from app.auth.security import create_access_token
 
 @pytest.fixture
 def api(monkeypatch):
@@ -40,6 +40,8 @@ def api(monkeypatch):
     app = FastAPI()
     app.include_router(module.router)
     with TestClient(app) as client:
+        token = create_access_token(user_id=1, is_admin=False)
+        client.headers.update({"Authorization": f"Bearer {token}"})
         yield client, db, repository.save_prediction
 
 

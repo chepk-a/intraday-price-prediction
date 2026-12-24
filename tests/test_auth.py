@@ -1,9 +1,11 @@
 from fastapi.testclient import TestClient
 from app.auth.security import decode_access_token
-from console import app
-from random import randint
+from fastapi import FastAPI
+from app.api import auth
+from app.auth.security import decode_access_token
 
-
+app = FastAPI()
+app.include_router(auth.router)
 client = TestClient(app)
 
 
@@ -15,6 +17,7 @@ def create_test_user():
 
 
 def test_login():
+    create_test_user()
     response= client.post("/token",data={"username": "artem" ,"password": "TestPassword123"})
     assert response.status_code == 200
     assert response.json()["token_type"] == "bearer"
@@ -23,6 +26,7 @@ def test_login():
     assert payload.is_admin is False
 
 def test_wrong_password():
+    create_test_user()
     response= client.post("/token",data={"username": "artem", "password": "wrongone"})
     assert response.status_code == 401
 
@@ -31,5 +35,6 @@ def test_uknown_user():
     assert response.status_code == 401
 
 def test_missing_password():
+    create_test_user()
     response = client.post("/token",data={"username": "artem"})
     assert response.status_code == 422

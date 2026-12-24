@@ -11,13 +11,17 @@ from app.db.schemas import (
     HistoryDeleteResponse,
 )
 from app.db.repository import list_history, delete_history
-from app.auth.dependencies import require_admin
+from app.auth.dependencies import require_admin, get_current_user
 
 
 router = APIRouter()
 
 
-@router.get("/history", response_model=HistoryPage)
+@router.get("/history",dependencies=[Depends(get_current_user)],response_model=HistoryPage, summary="Получение истории прогнозов",
+responses={
+    400: {"description": "Некорректный диапазон дат"},
+    401: {"description": "Необходима авторизация"},
+    503: {"description": "Ошибка бд"}})
 def get_history(
     filters: Annotated[HistoryFilters, Query()],
     db: Session = Depends(get_db),
@@ -49,7 +53,10 @@ def get_history(
     "/history",
     response_model=HistoryDeleteResponse,
     dependencies=[Depends(require_admin)],
-)
+    responses={
+        401: {"description": "Необходима авторизация"},
+        403: {"description": "Необходимы права админа"},
+        503: {"description": "Ошибка бд - недоступна"}})
 def clear_history(
     db: Session = Depends(get_db),
 ) -> HistoryDeleteResponse:

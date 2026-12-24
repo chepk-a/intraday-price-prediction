@@ -9,6 +9,7 @@ from app.db.repository import save_prediction
 from app.db.session import get_db
 from app.ml.schemas import ForecastInput, ForecastOutput, ServiceError, ServiceInfo
 from app.ml.service import MODEL_VERSION
+from app.auth.dependencies import get_current_user
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -19,7 +20,7 @@ class InfoResponse(BaseModel):
     model_version: str
     interval_minutes: int
 
-@router.get("/info",response_model=InfoResponse summary="Назначение сервиса и версия модели")
+@router.get("/info",response_model=ServiceInfo, summary="Назначение сервиса и версия модели")
 def info() -> ServiceInfo:
     return ServiceInfo(
         description="Прогноз средневзвешенной цены электроэнергии (QH WAP) в Венгрии",
@@ -31,8 +32,11 @@ def info() -> ServiceInfo:
 
 @router.post(
     "/forward",
+    dependencies=[Depends(get_current_user)],
     summary="Рассчитать и сохранить прогноз на один интервал",
-    responses={503: {"model": ServiceError, "description": "Модель или БД недоступна"}},
+    responses={
+        401: {"description": "Необходима авторизация"}, 
+        503: {"model": ServiceError, "description": "Модель или БД недоступна"}},
 )
 def forward(
     payload: ForecastInput, request: Request, db: Session = Depends(get_db)
