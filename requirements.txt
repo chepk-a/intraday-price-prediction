@@ -1,0 +1,26 @@
+# API
+fastapi>=0.115,<1
+uvicorn
+pydantic>=2,<3
+python-dotenv
+
+# Database
+sqlalchemy>=2,<3
+psycopg[binary]>=3,<4
+alembic
+
+# Authentication
+PyJWT
+pwdlib[argon2]
+python-multipart
+
+# Tests
+pytest
+httpx
+
+# Machine Learning
+scikit-learn==1.8.0
+numpy
+pandas
+joblib
+tzdata
