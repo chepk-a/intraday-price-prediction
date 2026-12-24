@@ -3,6 +3,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app.db.repository import save_prediction
 from app.db.session import get_db
@@ -12,8 +13,13 @@ from app.ml.service import MODEL_VERSION
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+class InfoResponse(BaseModel):
+    description: str
+    model: str
+    model_version: str
+    interval_minutes: int
 
-@router.get("/info", summary="Назначение сервиса и версия модели")
+@router.get("/info",response_model=InfoResponse summary="Назначение сервиса и версия модели")
 def info() -> ServiceInfo:
     return ServiceInfo(
         description="Прогноз средневзвешенной цены электроэнергии (QH WAP) в Венгрии",
